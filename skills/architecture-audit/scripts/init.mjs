@@ -14,8 +14,10 @@ const client = opt('client') || 'Client';
 
 const L = {
   en: {
-    titles: [['The scenario on one page', 'Overview'], ['Compute and network', 'Compute'], ['Inference', 'Inference'], ['CI/CD', 'CI/CD'], ['Data', 'Data'], ['Software and identity', 'Software'], ['Cost: build and run', 'Cost'], ['Advantages and drawbacks', 'Pros and cons']],
-    asis: [['Overview', 'Overview'], ['Compute and network', 'Compute'], ['Inference', 'Inference'], ['CI/CD', 'CI/CD'], ['Data', 'Data'], ['Software and identity', 'Software'], ['Weak points, by risk', 'Weak points'], ['What the teams asked for', 'Priorities']],
+    // Section titles of the reference document. Sections 2 and 3 are specialised per scenario (over).
+    titles: [['The scenario on one page', 'Overview'], ['Kubernetes and virtual machines', 'Kubernetes and VMs'], ['Inference', 'Inference'], ['CI/CD: one GitLab project per app, two pipelines', 'CI/CD'], [`Data: ${client} master data and app data`, 'Data'], ['Software stack', 'Software'], ['Cost: build and run', 'Cost'], ['Advantages and drawbacks', 'Pros and cons']],
+    over: { 1: { 2: 'Inference: NVIDIA on-prem, OpenRouter and OpenAI outside' }, 2: { 2: 'Inference: Microsoft Foundry, OpenRouter and OpenAI' }, 3: { 1: 'Landing zone and Container Apps', 2: 'Inference: Microsoft Foundry, OpenRouter and OpenAI' } },
+    asis: [['Overview', 'Overview'], ['Compute and network', 'Compute'], ['Inference', 'Inference'], ['CI/CD and deployment', 'CI/CD'], ['Data', 'Data'], ['Software and identity', 'Software'], ['The other teams', 'Other teams'], ['Weak points, by risk', 'Weak points'], ['What the teams asked for', 'Priorities'], ['Points to confirm', 'To confirm']],
     synth: [['What changes from one scenario to the next', 'Comparison'], ['What does not change', 'Common ground'], ['Use cases by scenario', 'Use cases'], ['Decisions and points to confirm', 'Decisions'], ['Recommendation', 'Recommendation']],
     parts: ['0 &middot; As-is', '1 &middot; Full on-prem', '2 &middot; Hybrid', '3 &middot; Full cloud', '4 &middot; Synthesis'],
     kick: ['Starting point', 'Scenario 1', 'Scenario 2', 'Scenario 3', 'Synthesis'],
@@ -24,8 +26,9 @@ const L = {
     legend: [['on', `${client} hardware`], ['k8', 'Kubernetes cluster or Container Apps environment'], ['az', 'Microsoft cloud'], ['sn', 'Master-data platform'], ['ex', 'Outside service, or to confirm'], ['stp', 'Step of a flow', '1'], ['stp w', 'Weak point', 'A']]
   },
   fr: {
-    titles: [['Le scénario en une page', 'Vue d\'ensemble'], ['Calcul et réseau', 'Calcul'], ['Inférence', 'Inférence'], ['CI/CD', 'CI/CD'], ['Données', 'Données'], ['Logiciel et identité', 'Logiciel'], ['Coûts : build et run', 'Coûts'], ['Avantages et inconvénients', 'Avantages et limites']],
-    asis: [['Vue d\'ensemble', 'Vue d\'ensemble'], ['Calcul et réseau', 'Calcul'], ['Inférence', 'Inférence'], ['CI/CD', 'CI/CD'], ['Données', 'Données'], ['Logiciel et identité', 'Logiciel'], ['Points faibles, par risque', 'Points faibles'], ['Ce que les équipes demandent', 'Priorités']],
+    titles: [['Le scénario en une page', 'Vue d\'ensemble'], ['Kubernetes et machines virtuelles', 'Kubernetes et VM'], ['Inférence', 'Inférence'], ['CI/CD : un projet GitLab par app, deux pipelines', 'CI/CD'], [`Données : données de référence ${client} et données des apps`, 'Données'], ['Stack logicielle', 'Stack'], ['Coûts : build et run', 'Coûts'], ['Avantages et inconvénients', 'Avantages et limites']],
+    over: { 1: { 2: 'Inférence : NVIDIA on-prem, OpenRouter et OpenAI à l\'extérieur' }, 2: { 2: 'Inférence : Microsoft Foundry, OpenRouter et OpenAI' }, 3: { 1: 'Landing zone et Container Apps', 2: 'Inférence : Microsoft Foundry, OpenRouter et OpenAI' } },
+    asis: [['Vue d\'ensemble', 'Vue d\'ensemble'], ['Calcul et réseau', 'Calcul'], ['Inférence', 'Inférence'], ['CI/CD et déploiement', 'CI/CD'], ['Données', 'Données'], ['Logiciel et identité', 'Logiciel'], ['Les autres équipes', 'Autres équipes'], ['Points faibles, par risque', 'Points faibles'], ['Ce que les équipes attendent', 'Attentes'], ['Points à confirmer', 'À confirmer']],
     synth: [['Ce qui change d\'un scénario à l\'autre', 'Comparaison'], ['Ce qui ne change pas', 'Socle commun'], ['Les cas d\'usage par scénario', 'Cas d\'usage'], ['Décisions et points à confirmer', 'Décisions'], ['Recommandation', 'Recommandation']],
     parts: ['0 &middot; Existant', '1 &middot; Full on-prem', '2 &middot; Hybride', '3 &middot; Full cloud', '4 &middot; Synthèse'],
     kick: ['Point de départ', 'Scénario 1', 'Scénario 2', 'Scénario 3', 'Synthèse'],
@@ -48,7 +51,7 @@ const scen = (n, figs) => `{
     [fig('s${n}-software'), list('TODO')],
     [costTable([['TODO', 'TODO', 'TODO', 'TODO'], { total: true, cells: [${J(L.total)}, 'TODO', 'TODO', 'TODO'] }]), small('TODO: basis of the estimate')],
     [two(['TODO'], ['TODO'])]
-  ])
+  ], ${J(L.over[n])})
 }`;
 
 const audit = `// ${client} architecture audit. Build: node <skill>/scripts/build.mjs <this folder>
@@ -76,8 +79,10 @@ const s0 = {
     [fig('s0-cicd'), steps('TODO')],
     [list('TODO')],
     [list('TODO')],
-    [warn('TODO')],
-    [{ t: 'table', cls: 'vm', head: ['Use case', 'Team', 'Needs'], rows: [['TODO', 'TODO', 'TODO']] }]
+    [list('TODO: one bullet per team or platform outside the audited scope: what it runs and how it touches the platform')],
+    [warn('TODO: one item per red letter on the diagrams, A = highest risk')],
+    [list('TODO: priorities, in the order the client gave them'),{ t: 'table', cls: 'vm', head: ['Use case', 'Team', 'Needs'], rows: [['TODO', 'TODO', 'TODO']] }],
+    [cards([['TODO: topic', 'TODO: what is unknown and who can answer']])]
   ][i] }))
 };
 

@@ -270,6 +270,18 @@ export function layoutBoard(spec) {
       delete o[k];
     }
   }
+  // columns: vertical frames drawn across bands, around the nodes of one column (e.g. one physical host)
+  const cols = spec.columns || [];
+  const cx = cols.map(c => { const ps = c.nodes.map(id => { const p = R.pos[id]; if (!p) throw new Error(R.id + ': column ' + c.label + ' has unknown node ' + id); return p; }); return ps.reduce((s, p) => s + p[0], 0) / ps.length; });
+  const gapW = cx.length > 1 ? Math.min(...cx.slice(1).map((x, i) => Math.abs(x - cx[i]))) - 12 : 176;
+  cols.forEach((c, i) => {
+    const ys = c.nodes.map(id => R.pos[id][1]);
+    const P = id => { const r = R.panels[id]; if (!r) throw new Error(R.id + ': column ' + c.label + ' refers to unknown panel ' + id); return r; };
+    const top = c.top ? P(c.top).y - (c.above ?? 34) : Math.min(...ys) - 60;
+    const bot = c.bottom ? P(c.bottom).y + P(c.bottom).h + (c.below ?? 8) : Math.max(...ys) + 80;
+    const w = c.w || gapW;
+    R.groups.push([c.kind || 'hostline', Math.round(cx[i] - w / 2), Math.round(top), Math.round(w), Math.round(bot - top), c.label || '', c.icon || '', c.sub || '', c.id || c.label || 'column']);
+  });
   // red letters (weak points) and blue numbers (steps) sit on the top-left corner of their node
   for (const [id, t, c] of R.marks) { const p = R.pos[id]; let k = 0; while (R.badges.some(b => b[0] === p[0] - 24 - k * 20 && b[1] === p[1] - 22)) k++; R.badges.push([p[0] - 24 - k * 20, p[1] - 22, t, c]); }
   const raw = {

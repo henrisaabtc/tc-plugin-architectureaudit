@@ -57,9 +57,10 @@ Reference definition: **scenario 1 with no model on client hardware.** Apps, dat
 | Master-data platform | `master.name`, `master.icon` (snowflake, databricks, synapse; Microsoft Fabric has no bundled icon: drop its SVG in the project `icons/` folder or use `database`), `master.sources`, `master.readers` |
 | Sites | `sites.dc`, `sites.hq`, `sites.dr` |
 | Hosts on the virtualisation platform | `hosts` (2 to 6) |
-| App inventory and load | `workers`, `devWorkers`, `sizes` (re-size from the measured RAM: the reference client used ~200 GB for ~100 containers) |
-| GPU | `gpu.card`, `gpu.halves`, `gpu.models`; `gpu.dev = null` when there is no development GPU box |
-| Outside providers | `outside` (keep OpenRouter + OpenAI unless the client has contracts elsewhere, e.g. Anthropic, Mistral) |
+| App inventory and load | `workers`, `devWorkers`, `sizes` written as `"16 vCPU, 128 GB"` (the compute diagram adds up the totals), `usage` (the measured load today, one sentence, e.g. "Today the apps use about 200 GB on one server."; the reference client used ~200 GB for ~100 containers) |
+| GPU | `gpu.card`, `gpu.halves`, `gpu.models` as `[icon, label, sub, short label, short sub]` (the short pair is used in the overview), `gpu.note` (the sizing sentence under the GPU); `gpu.dev = null` when there is no development GPU box |
+| Outside providers | `outside` as `[icon, label, sub, role when a local GPU is first, role when Foundry is first, contract terms]` (keep OpenRouter + OpenAI unless the client has contracts elsewhere, e.g. Anthropic, Mistral) |
+| Models bought on Foundry | `foundryModels` as `[icon, label, sub]` (default: chat and reasoning, vision, speech, images); name the client's use cases in the subs |
 | Forge | `forge` (`'gitlab'`, `'github'` or `{ s1, s2, s3 }`); keep GitLab if the client already pays for it |
 | Departments that pay for their own apps | `departments` (first two are drawn as named spokes) |
 | Systems of record that stay on-prem | `systems` |

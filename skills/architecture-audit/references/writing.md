@@ -17,30 +17,40 @@ Plain language, as in the reference document:
 
 | Part | id | badge | Sections |
 |---|---|---|---|
-| 0 · As-is | `s0` | `b0` | 1 Overview · 2 Compute and network · 3 Inference · 4 CI/CD · 5 Data · 6 Software and identity · 7 Weak points, by risk · 8 What the teams asked for (use cases and priorities; omit if none) |
+| 0 · As-is | `s0` | `b0` | 1 Overview · 2 Compute and network · 3 Inference · 4 CI/CD and deployment · 5 Data · 6 Software and identity · 7 The other teams · 8 Weak points, by risk · 9 What the teams asked for · 10 Points to confirm |
 | 1 · Full on-prem | `s1` | `b1` | the 8 scenario sections |
 | 2 · Hybrid | `s2` | `b2` | the 8 scenario sections |
 | 3 · Full cloud | `s3` | `b3` | the 8 scenario sections |
 | 4 · Synthesis | `synthesis` | `bs` | Comparison · What does not change · Use cases by scenario (if use cases) · Decisions and points to confirm · Recommendation |
 
-The 8 scenario sections, same order and same titles in all three scenarios (a scenario may specialise a title, e.g. "Landing zone and Container Apps" for section 2 of scenario 3):
-1. **The scenario on one page** — fig `<s>-arch`, then 4 to 6 bullets (shared bullets like "Two families of data" written identically in every scenario), then a `small` line listing the outside services that remain.
-2. **Compute and network** — fig `<s>-compute`, `cards` (clusters or landing zone, VMs, network, storage and backup, recovery and growth), and for on-prem a `table cls:'vm'` (VM, count, size, role, total row).
-3. **Inference** — fig `<s>-inference`, bullets, then a `table cls:'vm'` **Need / Place / Why** that maps the client's use cases to the places (this is where the use cases land), then a `small` with checked vendor facts.
-4. **CI/CD** — fig `<s>-cicd`, bullets (monorepo, dev pipeline, conformity review, vulnerability check, slot machine, prod pipeline, names/versions/secrets), `small` with checked facts.
-5. **Data** — fig `<s>-data`, `two` columns Family 1 / Family 2, `small`.
-6. **Software and identity** — fig `<s>-software`, bullets (three choices, why so few, sign-in at the gateway, back end authenticated, the template brings it all, existing apps).
-7. **Cost: build and run** — `table cls:'cost'` (Cost line / Build, one-off / Run, per year / What it covers, total row), then `small` with the basis. See `cost-model.md`.
-8. **Advantages and drawbacks** — `two` with `cls:'pro'` and `cls:'con'`, 4 to 6 items each, honest drawbacks.
+The 8 scenario sections, same order in all three scenarios. Titles say what the section decides, as in the reference document (`init.mjs` writes them):
 
-Scenario header: `kicker` "Scenario n", `title`, `thesis` (3 to 4 sentences: where apps run, where models run, how code is delivered).
+| # | Title | Content and density (reference: about 4,000 words per scenario, all sections together) |
+|---|---|---|
+| 1 | **The scenario on one page** | fig `<s>-arch`; 5 bullets (shared bullets such as "Two entries, one identity", "One project per app, two pipelines", "Two families of data" written once as constants and reused word for word); a `small` listing the outside services that remain. |
+| 2 | **Kubernetes and virtual machines** (s1, s2) · **Landing zone and Container Apps** (s3) | fig `<s>-compute`; `cards` (5: clusters or landing zone, virtual machines or subscriptions, network, storage and backup, recovery and growth); on-prem a `table cls:'vm'` (VM, count, starting size, role, total row); a `small` with the checked vendor facts (e.g. hypervisor support for the GPU). |
+| 3 | **Inference: NVIDIA on-prem, OpenRouter and OpenAI outside** (s1) · **Inference: Microsoft Foundry, OpenRouter and OpenAI** (s2, s3) | fig `<s>-inference`; 6 to 7 bullets (the first place, its models, the rest of the stack, the development box, the outside providers, the gateway rule); a `table cls:'vm'` **Need / Place / Why**, one row per use case or need (this is where the use cases land); a `small` with dated vendor facts and their limits. |
+| 4 | **CI/CD: one GitLab project per app, two pipelines** | fig `<s>-cicd`; 7 bullets (one project one monorepo, dev pipeline, conformity review, vulnerability check, slot machine, prod pipeline, names versions secrets); a `small` with checked facts (licence tier needed, pull deployment, pinned scanners). |
+| 5 | **Data: <client> master data and app data** | fig `<s>-data`; `two` columns Family 1 / Family 2, 5 bullets each, including what changes from today; a `small` naming the operators or managed services. |
+| 6 | **Software stack** | fig `<s>-software`; 6 bullets (three accepted choices, why so few, sign-in at the gateway, back end authenticated, the template brings it all, existing apps). |
+| 7 | **Cost: build and run** | `table cls:'cost'` (Cost line / Build, one-off / Run, per year / What it covers; 8 to 10 lines and a total row); `small` with the basis. See `cost-model.md`. |
+| 8 | **Advantages and drawbacks** | `two` with `cls:'pro'` and `cls:'con'`, 5 to 6 items each; drawbacks are honest and specific. |
 
-## As-is part
+Scenario header: `kicker` "Scenario n", `title`, `thesis` (3 to 4 sentences: where apps run, where models run, how code is delivered). When scenario 2 reuses scenario 1, say so ("Identical to scenario 1.") and build the shared sections with the same functions, as `examples/contoso/texts-s12.mjs` does.
 
-- Section 1 has the overview diagram, a caption (`fig(id, cap)`), one line "Blue numbers follow a request through the diagram.", and a `steps` list whose numbers match the blue `step` marks on the diagram.
-- Weak points: a `steps` list with `warn: true` (letters A, B, C…) whose letters match the red `mark`s on the diagrams, ordered by risk. Each item: bold name, one sentence of consequence.
-- Every as-is claim traceable to a source (workshop, screen, document). Unconfirmed items are drawn dashed (`{ dash: true }`) and written "to confirm".
-- Use cases (if given): `table cls:'vm'` with Use case / Team / What it needs from the platform.
+## As-is part (reference: about 1,400 words)
+
+1. **Overview**: the overview diagram with a caption (`fig(id, cap)`), one line "Blue numbers follow a request through the diagram.", and a `steps` list whose numbers match the blue `step` marks.
+2. **Compute and network**: the compute diagram, then a list of machines, network entries and sites, with figures (cores, memory, disk use, uptime, end of life).
+3. **Inference**: every place a model runs or is called, as a table (where, what, used by), and what that costs or risks.
+4. **CI/CD and deployment**: the CI/CD diagram and a `steps` list matching its blue numbers.
+5. **Data** and 6. **Software and identity**: lists, with the figures the client gave.
+7. **The other teams**: one bullet per team or platform outside the audited scope (BI, e-commerce, other products): what it runs, its tools, how it touches the platform. Draw them in a grey band at the bottom of the overview diagram.
+8. **Weak points, by risk**: a `steps` list with `warn: true` (letters A, B, C…) whose letters match the red `mark`s on the diagrams. A is the highest risk. Each item: one sentence of fact and consequence.
+9. **What the teams asked for**: the priorities in the client's order, then the use cases as a `table cls:'vm'` (Use case / Team / What it needs from the platform).
+10. **Points to confirm**: `cards`, one per open question: what is unknown, and who can answer it.
+
+Every as-is claim is traceable to a source (workshop, screen, document). Unconfirmed items are drawn dashed (`{ dash: true }`) and written "to confirm".
 
 ## Synthesis part
 

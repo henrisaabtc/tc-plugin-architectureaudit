@@ -16,7 +16,7 @@ All paths below are relative to this skill's folder: `${CLAUDE_SKILL_DIR}`. Scri
 | `references/writing.md` | Step 5, before writing the document |
 | `references/diagram-format.md` | Step 5, before drawing the as-is or overriding a template |
 | `references/cost-model.md` | When writing the cost sections |
-| `examples/contoso/audit.mjs` and `examples/contoso/diagrams/s0.mjs` | Step 5: the model of tone, density and structure |
+| `examples/contoso/` (`audit.mjs`, `texts-s0.mjs`, `texts-s12.mjs`, `texts-s3.mjs`, `diagrams/s0.mjs`) | Step 5: the model of tone, density and structure, at the length of the reference document |
 | `templates/intake-questionnaire.md` | When the user wants to send questions to the client first |
 
 ## Workflow
@@ -47,7 +47,7 @@ Read `references/target-stack.md`. The scenarios reuse the reference stack: the 
 ### 5. Write the document and draw the as-is
 - Read `references/writing.md`, `references/diagram-format.md`, then `examples/contoso/`.
 - Draw the as-is in `diagrams/s0.mjs`: `s0-arch` (overview with blue `step` numbers following a request and red `mark` letters on the weak points), `s0-compute` (machines, network, sites), `s0-cicd` (from the developer to production). Add `s0-data` or `s0-inference` when the layer is complex enough to need a picture. Draw unconfirmed items dashed.
-- Write every part in `audit.mjs`: as-is (8 sections), scenarios 1 to 3 (8 sections each, same order and titles), synthesis (comparison, what does not change, use cases by scenario, decisions and points to confirm, recommendation). Write shared paragraphs once as constants and reuse them, as the reference audit did.
+- Write every part in `audit.mjs`: as-is (10 sections, including the other teams and the points to confirm), scenarios 1 to 3 (8 sections each, same order and titles, about 4,000 words per scenario as in the reference), synthesis (comparison, what does not change, use cases by scenario, decisions and points to confirm, recommendation). Write shared paragraphs once as constants and reuse them, as the reference audit did.
 - Use cases (if given) land in three places: the as-is "What the teams asked for" table, the Need / Place / Why table of each scenario's inference section, and the synthesis "Use cases by scenario" table.
 
 ### 6. Build and check
