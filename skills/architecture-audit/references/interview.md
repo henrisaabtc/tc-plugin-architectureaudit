@@ -80,6 +80,7 @@ Also capture: the domain the apps live under (e.g. `ai.client.com`), the cloud p
 - Master data platform: Snowflake / Microsoft Fabric / Databricks / BigQuery / a data warehouse (which) / none.
 - Source systems feeding it: SAP, CRM, PIM, tills, e-commerce, HR… (names).
 - How apps get master data today: read the platform / copy it themselves / call source systems.
+- **How apps reach internal systems and other apps' APIs today**: direct database or API calls / an integration platform (MuleSoft, Boomi, webMethods…) / an API gateway (which one). If there is a gateway: is it governed (catalogue, API owners, subscriptions per app, quotas, call logs), and who runs it? List every direct call you find: each one becomes a weak point.
 - App databases: one shared database / one per app; engine; size; replicas.
 - Files and media: local disk / NAS / object storage.
 - Backup and restore: tool, frequency, retention, last tested restore, recovery objectives (RPO/RTO).
@@ -94,6 +95,7 @@ Also capture: the domain the apps live under (e.g. `ai.client.com`), the cloud p
 ### Round 9 · Use cases (optional) and constraints for the target
 - Ask: "Do you have a list of AI use cases the company has identified? Paste it, give a file, or skip."
   For each use case capture: name, owning team, users (count, internal/external), data class (confidential/standard), model needs (chat, vision, voice, image, video), volume, status (idea, pilot, live).
+- Integration: is there a governed API or integration platform the target must reuse (MuleSoft, Azure API Management, Kong, Apigee), and who owns the APIs of each system?
 - Constraints for the target: data residency, sovereignty, budget envelope, team size and skills (has the infra team run containers?), contracts in place (Microsoft EA/MCA, GitLab licences…), deadlines (end-of-life machines).
 - Preferences: forge per scenario (default GitLab everywhere, as in the reference audit), cloud region, hybrid definition (default: reference hybrid = on-prem apps, cloud tokens).
 

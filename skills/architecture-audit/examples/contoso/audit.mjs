@@ -6,7 +6,7 @@
 //   this file       header, synthesis, and `target`, which fills the 18 scenario diagrams of scripts/scenarios.mjs
 // Build: node <skill>/scripts/build.mjs <skill>/examples/contoso
 import s0 from './texts-s0.mjs';
-import { s1, s2, CHECKED, PIPELINES, FAMILIES } from './texts-s12.mjs';
+import { s1, s2, CHECKED, PIPELINES, FAMILIES, APIGW } from './texts-s12.mjs';
 import s3 from './texts-s3.mjs';
 
 const list = (...items) => ({ t: 'list', items });
@@ -23,6 +23,7 @@ const synthesis = {
   subs: [
     { title: 'What changes from one scenario to the next', short: 'Comparison', blocks: [{ t: 'table', cls: 'cmp', head: ['', ...P], rows: [
       ['Where apps run', 'Two Kubernetes clusters on 13 Contoso VMs', 'Two Kubernetes clusters on 12 Contoso VMs', 'Azure Container Apps, in a hub-and-spoke landing zone'],
+      ['Way to systems and data', 'API gateway in each cluster: the only way to systems, data products and other apps', 'Same as scenario 1', 'API Management in its own spoke: the only way to the data centre, data products and other apps'],
       ['Where models run', 'A local NVIDIA GPU first, then OpenRouter and OpenAI', 'Microsoft Foundry first, then OpenRouter and OpenAI', 'Microsoft Foundry first, then OpenRouter and OpenAI'],
       ['Confidential data', 'Stays in the Contoso data centre', 'Sent to Foundry, EU data zone: protected by contract and region', 'Stays in the Microsoft cloud, EU data zone: protected by contract and region'],
       ['App databases', 'PostgreSQL or MongoDB in containers, with an operator and a persistent volume', 'Same as scenario 1', 'Managed Azure services: PostgreSQL flexible server, DocumentDB'],
@@ -41,6 +42,7 @@ const synthesis = {
       `<b>One identity.</b> Entra ID for staff, External ID for outsiders, with MFA. The home-built sign-in service is retired, and the back end checks every request too.`,
       `<b>One stack.</b> React and TypeScript, FastAPI or Node.js, PostgreSQL or MongoDB, one Docker image per service, all brought by the template.`,
       `<b>One AI gateway.</b> It alone holds the provider keys, gives each app a budget and picks the destination from the class of the data.`,
+      APIGW.replace('The API gateway in each cluster', 'The API gateway'),
       FAMILIES,
       `<b>One database per app</b>, backed up continuously and restorable alone, to the minute.`
     )] },
@@ -54,6 +56,7 @@ const synthesis = {
 
     { title: 'Decisions and points to confirm', short: 'Decisions', blocks: [para(`These points come from the scenario sections. They decide the choice or the estimate, and are worth settling early.`), cards([
       ['One Entra app registration per app', `The three scenarios create one Entra app registration per app, which the Azure team has not allowed so far.`],
+      ['API gateway product (scenarios 1 and 2)', `An open-source gateway (Kong Gateway, Gravitee, Apache APISIX) or the MuleSoft platform the product team already uses. Choose with the integration team; the governance rules are the same.`],
       ['Hypervisor (scenario 1)', `It decides GPU support: NVIDIA AI Enterprise does not list Proxmox.`],
       ['GPU validation (scenario 1)', `Two NIM services on one GPU are not documented by NVIDIA: prove it on the real card before purchase.`],
       ['Shared cluster (scenarios 1 and 2)', `Internal and external apps share the production cluster. The security team must accept it, or a third cluster is needed.`],

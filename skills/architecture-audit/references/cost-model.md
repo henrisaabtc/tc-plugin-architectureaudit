@@ -20,6 +20,7 @@ Scale linearly with the app count and the VM count; re-check every vendor price 
 | Template, pipelines and agents | build €90–125k (100–140 days) | same | same | App template, two pipelines, conformity agent and rule book, slot machine, release notes. |
 | Migration of the apps | ~5 days per app (€90–135k for 20–30 apps) | same | ~3–4 days per app | Project, own database, new sign-in, manifests, user stories. |
 | Training and handover | €30–50k | €30–50k | €20–40k | More if the infra team has never run containers. |
+| API gateway and API products | build: gateway in the platform set-up, then ~3–5 days per system or data-product API (contract, policies, tests); run: included, or a commercial licence if the client chooses one | same as S1 | API Management in the Azure fixed run; ~3–5 days per API | Count the systems and data products the use cases need. One API product per system, not per app. |
 | Licences and subscriptions | run €20–50k | run €15–40k | run €15–35k | GitLab Premium, CodeRabbit, NVIDIA AI Enterprise per GPU (S1), optional Kubernetes support. |
 | Azure fixed run | — | — | run €30–55k | Hub, firewall, Application Gateway, APIM, monitoring, backup. |
 | Model tokens | run €15–100k | run €30–150k | run €30–150k | From the use cases: volume × price per model. Voice in real time dominates when present. |

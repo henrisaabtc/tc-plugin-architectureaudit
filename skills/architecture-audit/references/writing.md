@@ -32,7 +32,7 @@ The 8 scenario sections, same order in all three scenarios. Titles say what the 
 | 3 | **Inference: NVIDIA on-prem, OpenRouter and OpenAI outside** (s1) · **Inference: Microsoft Foundry, OpenRouter and OpenAI** (s2, s3) | fig `<s>-inference`; 6 to 7 bullets (the first place, its models, the rest of the stack, the development box, the outside providers, the gateway rule); a `table cls:'vm'` **Need / Place / Why**, one row per use case or need (this is where the use cases land); a `small` with dated vendor facts and their limits. |
 | 4 | **CI/CD: one GitLab project per app, two pipelines** | fig `<s>-cicd`; 7 bullets (one project one monorepo, dev pipeline, conformity review, vulnerability check, slot machine, prod pipeline, names versions secrets); a `small` with checked facts (licence tier needed, pull deployment, pinned scanners). |
 | 5 | **Data: <client> master data and app data** | fig `<s>-data`; `two` columns Family 1 / Family 2, 5 bullets each, including what changes from today; a `small` naming the operators or managed services. |
-| 6 | **Software stack** | fig `<s>-software`; 6 bullets (three accepted choices, why so few, sign-in at the gateway, back end authenticated, the template brings it all, existing apps). |
+| 6 | **Software stack** | fig `<s>-software`; 7 bullets (three accepted choices, why so few, sign-in at the gateway, back end authenticated, **one way out: the AI gateway for models, the API gateway for systems, data and other apps, never a direct call**, the template brings it all, existing apps). |
 | 7 | **Cost: build and run** | `table cls:'cost'` (Cost line / Build, one-off / Run, per year / What it covers; 8 to 10 lines and a total row); `small` with the basis. See `cost-model.md`. |
 | 8 | **Advantages and drawbacks** | `two` with `cls:'pro'` and `cls:'con'`, 5 to 6 items each; drawbacks are honest and specific. |
 
@@ -87,6 +87,7 @@ legend: [['on', '<Client> hardware'], ['k8', 'Kubernetes cluster or Container Ap
 ## Quality bar (check before delivering)
 
 - Every as-is claim has a source; every uncertain item says "to confirm".
+- **No direct call.** No diagram and no sentence shows an app calling a system of record, another app's API, a database that is not its own, or the master-data platform directly: every such path goes through the governed API gateway (people reading the master data with their own rights are not apps). In the as-is, every direct call found is a weak point.
 - No vendor claim from memory when it may have changed: check current documentation or prices (web search) and date the check (`small` lines and `foot`).
 - Same vocabulary and same order in every scenario; shared paragraphs are written once and reused (constants in `audit.mjs`).
 - Costs are ranges with a stated basis; the synthesis totals equal the scenario totals.

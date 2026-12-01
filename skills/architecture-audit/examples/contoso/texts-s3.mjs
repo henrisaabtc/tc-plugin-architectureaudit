@@ -14,7 +14,7 @@ const costTable = rows => ({ t: 'table', cls: 'cost', head: ['Cost line', 'Build
 
 // Same sentences as in scenarios 1 and 2, so the three read alike.
 const PIPELINES = `<b>One GitLab project per app, two pipelines.</b> One pipeline delivers to development on every change. The other delivers to production when the owner tags a version.`;
-const FAMILIES = `<b>Two families of data.</b> Contoso master data stays in Snowflake: apps read it and never copy it. Each app keeps its own data in its own PostgreSQL or MongoDB database.`;
+const FAMILIES = `<b>Two families of data.</b> Contoso master data stays in Snowflake: apps read it through the API gateway and never copy it. Each app keeps its own data in its own PostgreSQL or MongoDB database.`;
 
 const s3 = {
   kicker: 'Scenario 3',
@@ -28,7 +28,7 @@ const s3 = {
       `<b>One entry, one address per app.</b> Staff, sellers and suppliers all come in through Application Gateway and its web application firewall. Every app has its own address, such as <code>shopassist.ai.contoso.com</code>. Everyone signs in with Microsoft Entra. Traefik and its routing by path are retired.`,
       `<b>Nothing to operate underneath.</b> Each app is one container app on Azure Container Apps. There is no Kubernetes cluster, no server and no database engine for Contoso to patch.`,
       `<b>Foundry first.</b> The AI gateway sends each model call to Microsoft Foundry first, then to OpenRouter or OpenAI. Confidential data goes to Foundry only.`,
-      `<b>One door to Contoso systems.</b> SAP, the PIM and the tills stay in Contoso's data centre. Apps reach them through the API gateway spoke and by no other route.`,
+      `<b>One door to systems and data.</b> SAP, the PIM and the tills stay in Contoso's data centre. Apps reach them, Snowflake's data products and each other's APIs through the API gateway spoke, with one subscription per app, and by no other route.`,
       PIPELINES,
       FAMILIES
     ), small(`Five outside services remain: Snowflake, OpenRouter, OpenAI, GitLab and CodeRabbit. Microsoft Entra and Microsoft Foundry belong to the same Microsoft cloud as the landing zone. The firewall denies every other destination. The department names in the diagrams are examples.`)] },
@@ -87,8 +87,8 @@ const s3 = {
     { title: 'Data: Contoso master data and app data', short: 'Data', blocks: [fig('s3-data'), { t: 'two', cols: [
       { h: 'Family 1 &middot; Contoso master data', items: [
         `<b>Snowflake holds the single copy</b> of shared data: tills, CRM, supply, products. SAP, the PIM, Commerce Cloud and the tills feed it.`,
-        `<b>Apps read data products</b>, the marts and semantic views published by the BI team. Never raw tables.`,
-        `<b>Access by role.</b> One read-only role per app. The app signs in to Snowflake with its Azure identity, so there is no key to keep. The data owner sets row and column rules. Every read is logged.`,
+        `<b>Apps read data products through the API gateway</b>: the marts and semantic views published by the BI team, each one exposed as a governed API in API Management. Never raw tables, never a direct connection.`,
+        `<b>Access by subscription.</b> Each app subscribes to the data-product APIs it needs, and the data owner approves. API Management reads Snowflake with its own Azure identity and one read-only role: no app holds a Snowflake credential. People read with their own rights. Every read is logged, at the gateway and in Snowflake.`,
         `<b>No app writes to Snowflake.</b> A correction goes to the source system through the API gateway, and comes back by the normal load.`,
         `<b>One change from today.</b> The platform team feeds its own copy of the product data from the PIM. That copy stops being a master: product data is read from Snowflake, and the search app keeps only its index.`
       ] },
@@ -97,7 +97,7 @@ const s3 = {
         `<b>One database per app, as a managed Azure service</b>, in the spoke of the app. Azure patches it and replaces a failed machine. The small apps of a department share one database server, each with its own database and its own access. A critical app gets a server of its own, with a standby copy in another zone.`,
         `<b>No database in a container.</b> Container Apps are built for services that keep no data, so a database cannot live there. This is where scenario 3 differs most from the two others.`,
         `<b>Backup.</b> Azure backs each server up continuously, up to 35 days back. One app can be restored alone, to a chosen minute. Apps that need it keep a copy in a second region.`,
-        `<b>Only what the app creates.</b> Master data is read from Snowflake. An app may keep a search index of it, never a second master. Files and media go to Blob Storage.`
+        `<b>Only what the app creates.</b> Master data is read from Snowflake through the API gateway. An app may keep a search index of it, never a second master. Files and media go to Blob Storage.`
       ] }
     ] }, small(`Checked on ${CHECKED}. PostgreSQL is Azure Database for PostgreSQL, flexible server, versions 14 to 18. Microsoft sells its cheapest tier, Burstable, for non-production use, so production uses General Purpose: this is why small apps share a server. A restore always creates a new server, from which one app's database is taken back. MongoDB is Azure DocumentDB, a Microsoft service that speaks the MongoDB protocol, versions 5 to 8. It is compatible with MongoDB, not MongoDB itself, so each app is tested on it first; MongoDB Atlas, billed through the Azure invoice, is the fallback. Snowflake accepts an Azure managed identity for a service user since August 2025. The cloud and region of Contoso's Snowflake account are to confirm: they decide whether the path to it can be private.`)] },
 
@@ -106,7 +106,8 @@ const s3 = {
       `<b>Three accepted choices.</b> React with TypeScript in front. FastAPI in Python, or Node.js in TypeScript, behind. PostgreSQL or MongoDB for data. One Docker image per service.`,
       `<b>Why so few.</b> These are the stacks that coding assistants write best. One stack also means one template, one pipeline and one rule book to maintain.`,
       `<b>Sign-in before any code.</b> Container Apps signs the user in with OpenID Connect before the request reaches a container: Entra ID for staff, External ID for outsiders, with MFA. There is no sign-in proxy to run. Contoso stores no password, and the home-built sign-in service is retired.`,
-      `<b>The back end checks too.</b> The API receives the verified identity and checks the role on every request. It cannot be reached from outside its container app. A call from another app must carry that app's Azure identity.`,
+      `<b>The back end checks too.</b> The API receives the verified identity and checks the role on every request. It cannot be reached from outside its container app. Another app never calls it directly: it goes through the API gateway, with its own subscription.`,
+      `<b>One way out for each kind of call.</b> Models through the AI gateway. Contoso systems, Snowflake data products and other apps' APIs through the API gateway, never directly. Container apps have no network route to the data centre or to Snowflake.`,
       `<b>No password between services.</b> Each app has one Azure identity. Its database, its vault, the registry and the two gateways recognise that identity. Most apps hold no secret at all.`,
       `<b>The template brings it all.</b> Sign-in, role check, health checks, logs, the pipeline file and the <code>docs</code> folder come with the project. The conformity agent checks that they are still there.`,
       `<b>Existing apps.</b> An app on another stack keeps running. It moves to the accepted stack when it is next rewritten.`

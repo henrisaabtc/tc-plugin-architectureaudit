@@ -62,6 +62,7 @@ Read `references/target-stack.md`. The scenarios reuse the reference stack: the 
 
 ## Rules
 - Never invent a fact, a figure or a source. Unknown is "to confirm".
+- **Apps never call a system directly.** In every scenario, an app reaches internal systems, other apps' APIs and the master-data platform only through the governed API gateway (one product per system, one subscription per app approved by the API owner, scopes, quotas, call logs, back-end credentials held by the gateway only), and models only through the AI gateway. A client override diagram must keep this rule; if the client insists on a direct path, record it as a decision with its risk, never draw it as the default.
 - Same vocabulary, same layout, same section order in every scenario.
 - Costs are ranges with a stated basis; synthesis totals equal scenario totals.
 - One colour per hosting location in diagrams (brown on-prem, blue Microsoft cloud, cyan master-data platform, grey dashed outside or to confirm).

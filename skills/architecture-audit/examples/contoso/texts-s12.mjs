@@ -39,7 +39,8 @@ const costTable = rows => ({ t: 'table', cls: 'cost', head: ['Cost line', 'Build
 // ---------------------------------------------------------------- What scenarios 1 and 2 share
 const ENTRIES = `<b>Two entries, one identity.</b> Staff come in from the office network or the VPN. Sellers and suppliers come in from the internet, through a reverse proxy in the DMZ. Everyone signs in with Microsoft Entra.`;
 const PIPELINES = `<b>One GitLab project per app, two pipelines.</b> One pipeline delivers to development on every change. The other delivers to production when the owner tags a version.`;
-const FAMILIES = `<b>Two families of data.</b> Contoso master data stays in Snowflake: apps read it and never copy it. Each app keeps its own data in its own PostgreSQL or MongoDB database.`;
+const APIGW = `<b>One door to systems and data.</b> Apps never call a system, another app or Snowflake directly. The API gateway in each cluster publishes one governed API per system and per data product. Each app has its own subscription, approved by the API owner, with scopes, quotas and a log of every call. Only the gateway holds the credentials of the systems.`;
+const FAMILIES = `<b>Two families of data.</b> Contoso master data stays in Snowflake: apps read it through the API gateway and never copy it. Each app keeps its own data in its own PostgreSQL or MongoDB database.`;
 const SAME = 'Identical to scenario 1.';
 const intro = text => (text ? [para(text)] : []);
 
@@ -75,9 +76,9 @@ const cicdBlocks = (sid, note) => [...intro(note), fig(`${sid}-cicd`), list(
 const dataBlocks = (sid, note) => [...intro(note), fig(`${sid}-data`), { t: 'two', cols: [
   { h: 'Family 1 &middot; Contoso master data', items: [
     `<b>Snowflake holds the single copy</b> of shared data: tills, CRM, supply, products. SAP, the PIM, Commerce Cloud and the tills feed it.`,
-    `<b>Apps read data products</b>, the marts and semantic views published by the BI team. Never raw tables.`,
-    `<b>Access by role.</b> One read-only role per app. Its key is a Kubernetes Secret. The data owner sets row and column rules. Every read is logged.`,
-    `<b>No app writes to Snowflake.</b> A correction goes to the source system through its API, and comes back by the normal load.`,
+    `<b>Apps read data products through the API gateway</b>: the marts and semantic views published by the BI team, each one exposed as a governed API. Never raw tables, never a direct connection.`,
+    `<b>Access by subscription.</b> Each app subscribes to the data-product APIs it needs, and the data owner approves. The gateway reads Snowflake with one read-only role, whose key is a Kubernetes Secret of the gateway alone: no app holds a Snowflake credential. People read with their own rights. Every read is logged, at the gateway and in Snowflake.`,
+    `<b>No app writes to Snowflake.</b> A correction goes to the source system through the API gateway, and comes back by the normal load.`,
     `<b>One change from today.</b> The platform team feeds its own copy of the product data from the PIM. That copy stops being a master: product data is read from Snowflake, and the search app keeps only its index.`
   ] },
   { h: 'Family 2 &middot; App-specific data', items: [
@@ -94,9 +95,10 @@ const softwareBlocks = (sid, note) => [...intro(note), fig(`${sid}-software`), l
   `<b>Why so few.</b> These are the stacks that coding assistants write best. One stack also means one template, one pipeline and one rule book to maintain.`,
   `<b>Sign-in at the gateway.</b> Before any app code runs, a proxy signs the user in with OpenID Connect: Entra ID for staff, External ID for outsiders, with MFA. Contoso stores no password, and the home-built sign-in service is retired.`,
   `<b>The back end is authenticated too.</b> The API checks the signed token and the role on every request. A call without a token is refused, even from inside the cluster.`,
+  `<b>One way out for each kind of call.</b> Models through the AI gateway. Systems of record, Snowflake data products and other apps' APIs through the API gateway, never directly. A network policy lets an app namespace reach the two gateways and nothing else outside it.`,
   `<b>The template brings it all.</b> Sign-in, token check, health checks, logs, the pipeline file and the <code>docs</code> folder come with the project. The conformity agent checks that they are still there.`,
   `<b>Existing apps.</b> An app on another stack keeps running. It moves to the accepted stack when it is next rewritten.`
-)];
+), small(`The API gateway is an open-source gateway run from a pinned copy, for example Kong Gateway, Gravitee or Apache APISIX, or the integration platform Contoso already governs (MuleSoft): to choose with the integration team. What matters is the governance: a catalogue of API products with owners, a subscription per app, scopes, quotas and call logs.`)];
 
 // ---------------------------------------------------------------- 1. Full on-prem
 const s1 = {
@@ -109,6 +111,7 @@ const s1 = {
       `<b>Two clusters, thirteen virtual machines.</b> A small cluster for development and one for production, on Contoso's existing virtualisation platform. Apps in production survive the loss of one host.`,
       ENTRIES,
       `<b>Local models first.</b> One virtual machine with one GPU runs the NVIDIA stack, with a chat model and a vision model. OpenRouter and OpenAI serve what Contoso does not host. Confidential data stays local.`,
+      APIGW,
       PIPELINES,
       FAMILIES
     ), small(`Six outside services remain: Microsoft Entra for sign-in, Snowflake, OpenRouter, OpenAI, CodeRabbit and NVIDIA's download site. The build runners also fetch open-source libraries, through a caching proxy. The firewall denies everything else.`)],
@@ -187,6 +190,7 @@ const s2 = {
       `<b>The platform of scenario 1.</b> Two clusters on Contoso's existing virtualisation platform, with twelve virtual machines instead of thirteen. Apps in production survive the loss of one host.`,
       ENTRIES,
       `<b>Every model is a service.</b> No GPU, no model server and no DGX Spark. The AI gateway sends each call to Microsoft Foundry first, then to OpenRouter or OpenAI. Confidential data goes to Foundry only.`,
+      APIGW,
       PIPELINES,
       FAMILIES
     ), small(`Six outside services remain: Microsoft Entra for sign-in, Snowflake, Microsoft Foundry, OpenRouter, OpenAI and CodeRabbit. The build runners also fetch open-source libraries, through a caching proxy. The firewall denies everything else.`)],
@@ -255,4 +259,4 @@ const s2 = {
   ], { 2: 'Inference: Microsoft Foundry, OpenRouter and OpenAI' })
 };
 
-export { s1, s2, CHECKED, BASIS, PIPELINES, FAMILIES };
+export { s1, s2, CHECKED, BASIS, PIPELINES, FAMILIES, APIGW };
